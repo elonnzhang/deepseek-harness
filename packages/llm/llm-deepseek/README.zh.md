@@ -71,6 +71,7 @@ DeepSeek 请求身份独立于应用归因。凭据解析成功后，每个提�
 - 第一个思考模式分片携带 `reasoning_content: ""`，系统会处理它（不会产生多余 reasoning 块）。
 - **推理回传规则**：对携带工具调用的 assistant 轮次，会将 `reasoning_content` 序列化回历史（思考模式 API 必需）；对不含工具调用的轮次，它会被丢弃（不会使用，可节省 token）。
 - Cache 计量：`cacheReadTokens` ← `prompt_cache_hit_tokens` / `prompt_tokens_details.cached_tokens`；DeepSeek 不报告 cache-write 指标。
+- 每个 `function.parameters` 发出时都带有数组值的 `required`。DeepSeek 的函数 schema 校验器会把缺失的该键解引用为 null 并拒绝请求（`null is not of type 'array'`），因此未声明任何必填属性的参数 schema 会以 `required: []` 发送；已声明的数组原样透传。
 
 ## 错误
 

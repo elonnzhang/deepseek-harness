@@ -163,7 +163,14 @@ export function serializeRequest(
     function: {
       name: tool.name,
       description: tool.description,
-      parameters: tool.parameters,
+      // The DeepSeek function-schema validator dereferences an absent
+      // `required` key as null and rejects it ("null is not of type
+      // 'array'"), so a schema that declares nothing required still sends
+      // `required: []`.
+      parameters: {
+        ...tool.parameters,
+        ...Array.isArray(tool.parameters.required) ? {} : { required: [] },
+      },
     },
   }))
   // A short title budget must produce visible text; conversation and

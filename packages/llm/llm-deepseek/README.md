@@ -71,6 +71,7 @@ DeepSeek request identity is separate from app attribution. After credential res
 - The first thinking-mode chunk carries `reasoning_content: ""` — handled (no spurious reasoning block).
 - **Reasoning passback rule**: on assistant turns that carried tool calls, `reasoning_content` is serialized back in history (required by the API in thinking mode); on tool-call-free turns it is dropped (ignored anyway — saves tokens).
 - Cache accounting: `cacheReadTokens` ← `prompt_cache_hit_tokens` / `prompt_tokens_details.cached_tokens`; DeepSeek reports no cache-write metric.
+- Every `function.parameters` goes out with an array-valued `required`. The DeepSeek function-schema validator dereferences an absent key as null and rejects the request (`null is not of type 'array'`), so a parameter schema that declares nothing required is sent with `required: []`; a declared array passes through unchanged.
 
 ## Errors
 

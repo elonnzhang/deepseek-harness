@@ -58,7 +58,7 @@ describe('toPiContext', () => {
     expect(context.systemPrompt).toBe('be helpful')
     expect(context.messages).toEqual([{ role: 'user', content: 'hi', timestamp: 0 }])
     expect(context.tools).toEqual([
-      { name: 'f', description: 'F', parameters: { type: 'object', properties: {} } },
+      { name: 'f', description: 'F', parameters: { type: 'object', properties: {}, required: [] } },
     ])
   })
 

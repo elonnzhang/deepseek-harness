@@ -193,9 +193,36 @@ describe('serializeRequest', () => {
       ],
     }))
     expect(wire.tools).toEqual([
-      { type: 'function', function: { name: 'a', description: 'A', parameters: { type: 'object', properties: {} } } },
-      { type: 'function', function: { name: 'b', description: 'B', parameters: { type: 'object', properties: { x: { type: 'string' } } } } },
+      { type: 'function', function: { name: 'a', description: 'A', parameters: { type: 'object', properties: {}, required: [] } } },
+      {
+        type: 'function',
+        function: {
+          name: 'b',
+          description: 'B',
+          parameters: { type: 'object', properties: { x: { type: 'string' } }, required: [] },
+        },
+      },
     ])
+  })
+
+  it('defaults an omitted required to an empty array and preserves a declared one', () => {
+    // The DeepSeek function-schema validator dereferences an absent `required`
+    // as null and rejects it, so a parameter schema that declares nothing
+    // required still needs `required: []` on the wire.
+    const wire = serializeRequest(request({
+      messages: history,
+      tools: [
+        { name: 'get_goal', description: 'G', parameters: { type: 'object', properties: {} } },
+        {
+          name: 'update_goal',
+          description: 'U',
+          parameters: { type: 'object', properties: { action: { type: 'string' } }, required: ['action'] },
+        },
+      ],
+    }))
+    const byName = new Map(wire.tools?.map(tool => [tool.function.name, tool.function.parameters]))
+    expect(byName.get('get_goal')).toEqual({ type: 'object', properties: {}, required: [] })
+    expect(byName.get('update_goal')).toEqual({ type: 'object', properties: { action: { type: 'string' } }, required: ['action'] })
   })
 
   it('omits an empty tools array', () => {
