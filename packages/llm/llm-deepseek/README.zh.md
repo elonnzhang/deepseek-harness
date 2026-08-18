@@ -81,6 +81,7 @@ DeepSeek 请求身份独立于应用归因。凭据解析成功后，每个提�
 - **推理回传规则**：每个携带推理内容的 assistant 轮次都会将 `reasoning_content` 序列化回历史。思考模式在工具调用轮次上必需它；DeepSeek 在其他轮次上会忽略它，而将该对话重新编码转发给其他厂商的网关，要靠对回传原文取哈希来恢复该轮次上游的思考签名。
 - 支持图片的 user 消息会保留文本／图片顺序。Tool role 内容仍为字符串；连续工具结果中的图片会用 `Attached image(s) from tool result:` 汇总到随后一条 user 消息。
 - Cache 计量：`cacheReadTokens` ← `prompt_cache_hit_tokens` / `prompt_tokens_details.cached_tokens`；DeepSeek 不报告 cache-write 指标。
+- 每个 `function.parameters` 发出时都带有数组值的 `required`。DeepSeek 的函数 schema 校验器会把缺失的该键解引用为 null 并拒绝请求（`null is not of type 'array'`），因此未声明任何必填属性的参数 schema 会以 `required: []` 发送；已声明的数组原样透传。
 
 ## 错误
 

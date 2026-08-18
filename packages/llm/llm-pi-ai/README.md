@@ -155,6 +155,7 @@ Durable content is the authoritative record; replay state only restores native f
 - pi-ai folds reasoning tokens into output usage; there is no separate reasoning count to map.
 - pi-ai's `off` thinking level crosses the Harness capability seam unchanged and becomes an omitted pi-ai common `reasoning` option at dispatch.
 - `GenerateOptions.stop` is rejected with `UNSUPPORTED_OPTION` because pi-ai's common streaming UI cannot guarantee it across providers.
+- Tool parameters are converted with an array-valued `required` on every route. DeepSeek, reachable through this adapter, dereferences an absent key as null and rejects the request, so a parameter schema that declares nothing required converts to `required: []`; a declared array passes through unchanged.
 
 ## App attribution
 

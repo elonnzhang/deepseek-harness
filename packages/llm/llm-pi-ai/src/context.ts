@@ -82,7 +82,13 @@ function toolsOf(options: GenerateOptions): PiTool[] | undefined {
     description: tool.description,
     // ToolSchema.parameters is a JSON Schema object; pi-ai's TSchema
     // (TypeBox) is structurally JSON Schema, so it assigns directly.
-    parameters: tool.parameters,
+    // DeepSeek, reachable through this adapter, dereferences an absent
+    // `required` key as null and rejects the request, so a schema that
+    // declares nothing required converts with `required: []`.
+    parameters: {
+      ...tool.parameters,
+      ...Array.isArray(tool.parameters.required) ? {} : { required: [] },
+    },
   }))
 }
 

@@ -43,6 +43,33 @@ describe('pi-ai request context conversion', () => {
     expect(toPiContext({ ...base, tools: [] })).toEqual({ messages: [] })
   })
 
+  it('defaults an omitted required to an empty array and preserves a declared one', () => {
+    // pi-ai routes to DeepSeek too, whose function-schema validator
+    // dereferences an absent `required` as null and rejects it, so every route
+    // converts a schema that declares nothing required with `required: []`.
+    const context = toPiContext({
+      provider: 'openai',
+      model: 'gpt-4.1',
+      messages: [],
+      tools: [
+        { name: 'get_goal', description: 'G', parameters: { type: 'object', properties: {} } },
+        {
+          name: 'update_goal',
+          description: 'U',
+          parameters: { type: 'object', properties: { action: { type: 'string' } }, required: ['action'] },
+        },
+      ],
+    })
+    expect(context.tools).toEqual([
+      { name: 'get_goal', description: 'G', parameters: { type: 'object', properties: {}, required: [] } },
+      {
+        name: 'update_goal',
+        description: 'U',
+        parameters: { type: 'object', properties: { action: { type: 'string' } }, required: ['action'] },
+      },
+    ])
+  })
+
   it('converts complete text-only history and rejects nested images without storage', () => {
     const callId = CallId('call-1')
     expect(toPiContext(request([

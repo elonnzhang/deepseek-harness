@@ -156,6 +156,7 @@ pi-ai 依据提供方 id 与 baseURL 决定每个请求的形状：系统提示�
 - pi-ai 将推理 token 折叠到输出 usage 中；没有可映射的独立推理计数。
 - pi-ai 的 `off` 思考级别会原样穿过 Harness 能力 seam，并在分派时变为被省略的 pi-ai 通用 `reasoning` 选项。
 - `GenerateOptions.stop` 会以 `UNSUPPORTED_OPTION` 被拒绝，因为 pi-ai 的通用流式输出接口无法保证所有提供方都支持它。
+- 工具参数在所有路由上都会转换出数组值的 `required`。本适配器可路由到的 DeepSeek 会把缺失的该键解引用为 null 并拒绝请求，因此未声明任何必填属性的参数 schema 会转换为 `required: []`；已声明的数组原样透传。
 
 ## 应用归因
 
